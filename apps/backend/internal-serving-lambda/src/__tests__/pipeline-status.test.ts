@@ -26,11 +26,6 @@ const davisResponse = (lastReceived: unknown) => ({
   fetchedAt: NOW,
 });
 
-const NOT_INTEGRATED = [
-  { name: 'APRSWxNet', state: 'not_integrated', lastUpdatedAt: null },
-  { name: 'Weather Underground', state: 'not_integrated', lastUpdatedAt: null },
-];
-
 const statusFor = async (lastReceived: unknown) => {
   jest
     .mocked(fetchWeatherlinkData)
@@ -60,15 +55,14 @@ describe('getPipelineStatus', () => {
           state: 'healthy',
           lastUpdatedAt: '2026-11-16T11:58:00.000Z',
         },
-        ...NOT_INTEGRATED,
       ],
     });
   });
 
   it.each([
     ['0 minutes', 'healthy', 0],
-    ['exactly 15 minutes', 'healthy', HEALTHY_MAX_AGE_MS],
-    ['just over 15 minutes', 'degraded', HEALTHY_MAX_AGE_MS + 1],
+    ['exactly 5 minutes', 'healthy', HEALTHY_MAX_AGE_MS],
+    ['just over 5 minutes', 'degraded', HEALTHY_MAX_AGE_MS + 1],
     ['exactly 1 hour', 'degraded', DEGRADED_MAX_AGE_MS],
     ['just over 1 hour', 'down', DEGRADED_MAX_AGE_MS + 1],
     ['a day', 'down', 24 * 60 * MINUTE],
@@ -128,10 +122,7 @@ describe('getPipelineStatus', () => {
     expect(await getPipelineStatus()).toEqual({
       active: null,
       checkedAt: '2026-11-16T12:00:00.000Z',
-      providers: [
-        { name: 'WeatherLink', state: 'down', lastUpdatedAt: null },
-        ...NOT_INTEGRATED,
-      ],
+      providers: [{ name: 'WeatherLink', state: 'down', lastUpdatedAt: null }],
     });
     expect(console.error).toHaveBeenCalled();
   });
@@ -188,7 +179,7 @@ describe('getPipelineStatus', () => {
       .mocked(fetchWeatherlinkData)
       .mockRejectedValue(new Error('connection refused'));
     const backup = {
-      name: 'APRSWxNet',
+      name: 'Backup',
       lastReadingAt: async () => NOW - MINUTE,
     };
 
@@ -197,7 +188,7 @@ describe('getPipelineStatus', () => {
       backup,
     ]);
 
-    expect(active).toBe('APRSWxNet');
+    expect(active).toBe('Backup');
     expect(providers.map(({ state }) => state)).toEqual(['down', 'healthy']);
   });
 });
@@ -227,7 +218,7 @@ describe('GET /pipeline-status through the lambda handler', () => {
     expect(result.statusCode).toBe(200);
     expect(JSON.parse(result.body)).toMatchObject({
       active: 'WeatherLink',
-      providers: [{ name: 'WeatherLink', state: 'healthy' }, ...NOT_INTEGRATED],
+      providers: [{ name: 'WeatherLink', state: 'healthy' }],
     });
   });
 });

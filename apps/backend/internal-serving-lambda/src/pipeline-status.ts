@@ -3,7 +3,7 @@ import {
   normalizeWeatherlinkData,
 } from '@bho/davis-client';
 
-export type ProviderState = 'healthy' | 'degraded' | 'down' | 'not_integrated';
+export type ProviderState = 'healthy' | 'degraded' | 'down';
 
 export interface ProviderStatus {
   name: string;
@@ -22,15 +22,14 @@ export interface PipelineStatus {
 // The dashboard waits on this route, so a source that takes longer is down
 export const CHECK_TIMEOUT_MS = 3000;
 // How old the last reading can be for each state. See the README.
-export const HEALTHY_MAX_AGE_MS = 15 * 60 * 1000;
+export const HEALTHY_MAX_AGE_MS = 5 * 60 * 1000;
 export const DEGRADED_MAX_AGE_MS = 60 * 60 * 1000;
 
 export interface Provider {
   name: string;
   // Resolves to the time of the station's last reading (epoch ms), or null if
   // the response doesn't have one. Rejects if the source can't be read.
-  // Not set for sources that aren't integrated yet.
-  lastReadingAt?: () => Promise<number | null>;
+  lastReadingAt: () => Promise<number | null>;
 }
 
 const weatherLinkLastReadingAt = async () => {
@@ -41,8 +40,6 @@ const weatherLinkLastReadingAt = async () => {
 // In priority order: the first source that is up is the active one
 export const PROVIDERS: Provider[] = [
   { name: 'WeatherLink', lastReadingAt: weatherLinkLastReadingAt },
-  { name: 'APRSWxNet' },
-  { name: 'Weather Underground' },
 ];
 
 export const stateForReading = (
@@ -78,9 +75,6 @@ const checkProvider = async (
   { name, lastReadingAt }: Provider,
   now: number,
 ): Promise<ProviderStatus> => {
-  if (!lastReadingAt) {
-    return { name, state: 'not_integrated', lastUpdatedAt: null };
-  }
   try {
     const readingAt = await withTimeout(lastReadingAt(), CHECK_TIMEOUT_MS);
     return {

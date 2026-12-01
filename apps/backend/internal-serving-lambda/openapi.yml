@@ -48,12 +48,6 @@ paths:
                   - name: WeatherLink
                     state: healthy
                     lastUpdatedAt: '2026-11-16T11:58:00.000Z'
-                  - name: APRSWxNet
-                    state: not_integrated
-                    lastUpdatedAt: null
-                  - name: Weather Underground
-                    state: not_integrated
-                    lastUpdatedAt: null
         '500':
           $ref: '#/components/responses/InternalServerError'
   /imports:
@@ -589,15 +583,12 @@ components:
           type: string
           enum:
             - WeatherLink
-            - APRSWxNet
-            - Weather Underground
         state:
           type: string
           enum:
             - healthy
             - degraded
             - down
-            - not_integrated
         lastUpdatedAt:
           type: string
           format: date-time
