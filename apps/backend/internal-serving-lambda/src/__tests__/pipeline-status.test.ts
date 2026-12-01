@@ -16,7 +16,6 @@ jest.mock('@bho/davis-client', () => ({
 
 const NOW = new Date('2026-11-16T12:00:00.000Z').getTime();
 const MINUTE = 60 * 1000;
-// The ticket asks for a 3 second timeout, so the tests use the number itself
 
 // A WeatherLink summaryData response, as fetchWeatherlinkData returns it
 const davisResponse = (lastReceived: unknown) => ({

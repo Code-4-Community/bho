@@ -3,9 +3,9 @@ import {
   normalizeWeatherlinkData,
 } from '@bho/davis-client';
 
-export type ProviderState = 'healthy' | 'degraded' | 'down';
+type ProviderState = 'healthy' | 'degraded' | 'down';
 
-export interface ProviderStatus {
+interface ProviderStatus {
   name: string;
   state: ProviderState;
   // The station's last reading (ISO 8601 UTC). null if the check failed or
@@ -13,19 +13,19 @@ export interface ProviderStatus {
   lastUpdatedAt: string | null;
 }
 
-export interface PipelineStatus {
+interface PipelineStatus {
   active: string | null;
   checkedAt: string;
   providers: ProviderStatus[];
 }
 
 // The dashboard waits on this route, so a source that takes longer is down
-export const CHECK_TIMEOUT_MS = 3000;
+const CHECK_TIMEOUT_MS = 3000;
 // How old the last reading can be for each state. See the README.
 export const HEALTHY_MAX_AGE_MS = 5 * 60 * 1000;
 export const DEGRADED_MAX_AGE_MS = 60 * 60 * 1000;
 
-export interface Provider {
+interface Provider {
   name: string;
   // Resolves to the time of the station's last reading (epoch ms), or null if
   // the response doesn't have one. Rejects if the source can't be read.
@@ -42,7 +42,7 @@ export const PROVIDERS: Provider[] = [
   { name: 'WeatherLink', lastReadingAt: weatherLinkLastReadingAt },
 ];
 
-export const stateForReading = (
+const stateForReading = (
   lastReadingAt: number | null,
   now: number,
 ): ProviderState => {
