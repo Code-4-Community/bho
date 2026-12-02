@@ -98,8 +98,14 @@ describe('Filter', () => {
     trigger().focus();
 
     await user.keyboard('{Enter}');
-    expect(trigger().getAttribute('aria-expanded')).toBe('true');
+    await waitFor(() =>
+      expect(trigger().getAttribute('aria-expanded')).toBe('true'),
+    );
     await screen.findAllByRole('option');
+    // Focus moves to the listbox a moment after it opens.
+    // Keys sent before that go to the trigger and select nothing so tests were flakey.
+    // Have to wait for listbox to be in focus
+    await waitFor(() => expect(screen.getByRole('listbox')).toHaveFocus());
 
     await user.keyboard('{ArrowDown}{Enter}');
     expect(onChange).toHaveBeenCalledTimes(1);
