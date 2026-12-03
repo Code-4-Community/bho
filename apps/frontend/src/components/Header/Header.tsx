@@ -65,8 +65,10 @@ export const Header: React.FC = () => {
                   borderBottomColor: 'var(--color-primary)',
                 }}
               >
-                {/* `end` so Dashboard ("/") isn't active on every page. */}
-                <NavLink to={to} end>
+                {/* `end` only on Dashboard: every path starts with "/", so
+                    without it Dashboard would be active on every page. The
+                    others stay active on their sub-pages. */}
+                <NavLink to={to} end={to === '/'}>
                   {label}
                 </NavLink>
               </Box>
