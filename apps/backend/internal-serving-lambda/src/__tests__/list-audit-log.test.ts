@@ -139,6 +139,7 @@ describe('listAuditLogHandler', () => {
     'hourly_observations',
     'scheduled_observations',
     'daily_records',
+    'daily_discussions',
   ])('accepts tableName=%s', async (tableName) => {
     const { statusCode } = await call({ tableName });
 

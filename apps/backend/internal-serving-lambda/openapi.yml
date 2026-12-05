@@ -442,6 +442,7 @@ paths:
               - hourly_observations
               - scheduled_observations
               - daily_records
+              - daily_discussions
         - name: importId
           in: query
           description: Only changes made by this import.
@@ -871,6 +872,7 @@ components:
             - hourly_observations
             - scheduled_observations
             - daily_records
+            - daily_discussions
         rowKey:
           type: object
           description: Primary key of the changed row.

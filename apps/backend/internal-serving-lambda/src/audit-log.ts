@@ -9,6 +9,7 @@ export const AUDITED_TABLES = [
   'hourly_observations',
   'scheduled_observations',
   'daily_records',
+  'daily_discussions',
 ] as const;
 export type AuditedTable = (typeof AUDITED_TABLES)[number];
 
