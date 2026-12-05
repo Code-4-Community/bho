@@ -1,12 +1,15 @@
 import type { APIGatewayProxyEvent } from 'aws-lambda';
 import { fetchWeatherlinkData } from '@bho/davis-client';
 import { handler } from '../handler';
+import { getCurrentUser } from '../auth';
 import {
   DEGRADED_MAX_AGE_MS,
   HEALTHY_MAX_AGE_MS,
   PROVIDERS,
   getPipelineStatus,
 } from '../pipeline-status';
+
+jest.mock('../auth');
 
 // Only the fetch is mocked; the real normalizeWeatherlinkData reads the response
 jest.mock('@bho/davis-client', () => ({
@@ -193,6 +196,25 @@ describe('getPipelineStatus', () => {
 });
 
 describe('GET /pipeline-status through the lambda handler', () => {
+  const call = () =>
+    handler({
+      httpMethod: 'GET',
+      resource: '/pipeline-status',
+      path: '/pipeline-status',
+      headers: {},
+      pathParameters: null,
+      queryStringParameters: null,
+      body: null,
+    } as unknown as APIGatewayProxyEvent);
+
+  beforeEach(() => {
+    jest.mocked(getCurrentUser).mockResolvedValue({
+      id: 7,
+      email: 'dev@example.com',
+      role: 'ADMIN',
+    });
+  });
+
   afterEach(() => {
     jest.useRealTimers();
     jest.resetAllMocks();
@@ -204,20 +226,22 @@ describe('GET /pipeline-status through the lambda handler', () => {
       .mocked(fetchWeatherlinkData)
       .mockResolvedValue(davisResponse(NOW - 2 * MINUTE));
 
-    const result = await handler({
-      httpMethod: 'GET',
-      resource: '/pipeline-status',
-      path: '/pipeline-status',
-      headers: {},
-      pathParameters: null,
-      queryStringParameters: null,
-      body: null,
-    } as unknown as APIGatewayProxyEvent);
+    const result = await call();
 
     expect(result.statusCode).toBe(200);
     expect(JSON.parse(result.body)).toMatchObject({
       active: 'WeatherLink',
       providers: [{ name: 'WeatherLink', state: 'healthy' }],
     });
+  });
+
+  it('returns 401 without a signed-in user', async () => {
+    jest.mocked(getCurrentUser).mockResolvedValue(null);
+
+    const result = await call();
+
+    expect(result.statusCode).toBe(401);
+    expect(JSON.parse(result.body)).toEqual({ message: 'Unauthorized' });
+    expect(fetchWeatherlinkData).not.toHaveBeenCalled();
   });
 });

@@ -33,6 +33,8 @@ paths:
       operationId: getPipelineStatus
       tags:
         - System
+      security:
+        - bearerAuth: []
       responses:
         '200':
           description: >-
@@ -48,6 +50,8 @@ paths:
                   - name: WeatherLink
                     state: healthy
                     lastUpdatedAt: '2026-11-16T11:58:00.000Z'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
         '500':
           $ref: '#/components/responses/InternalServerError'
   /imports:
