@@ -14,7 +14,8 @@
       "@hooks/*": ["./src/hooks/*"],
       "@public/*": ["./public/*"],
       "@shared/*": ["../../shared/*"],
-      "@utils/*": ["./src/utils/*"]
+      "@utils/*": ["./src/utils/*"],
+      "@bho/weather-parsing": ["../../libs/weather-parsing/src/index.ts"]
     }
   },
   "files": [],
