@@ -6,6 +6,7 @@ import { healthHandler } from './routes/health';
 import { listEntriesHandler } from './routes/list-entries';
 import { listEntryVersionsHandler } from './routes/list-entry-versions';
 import { listImportsHandler } from './routes/list-imports';
+import { pipelineStatusHandler } from './routes/pipeline-status';
 import { meHandler, usersHandler } from './routes/user-endpoints';
 
 export type RouteHandler = (
@@ -14,6 +15,7 @@ export type RouteHandler = (
 
 export const routes: Record<string, RouteHandler> = {
   'GET /health': healthHandler,
+  'GET /pipeline-status': pipelineStatusHandler,
   'POST /imports/upload-url/{kind}': createUploadUrlHandler,
   'GET /imports': listImportsHandler,
   'GET /imports/{id}': getImportHandler,
