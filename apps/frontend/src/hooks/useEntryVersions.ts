@@ -1,14 +1,11 @@
 import { useQuery } from '@tanstack/react-query';
 import { getEntryVersions } from '@api/entries';
-import { entryQueryKey } from './useTodayEntry';
-
-export const entryVersionsQueryKey = (date: string) =>
-  [...entryQueryKey(date), 'versions'] as const;
+import { entryKeys } from './entryKeys';
 
 // Loads the version history (Edit Log) for `date`, newest first.
 export function useEntryVersions(date: string) {
   const query = useQuery({
-    queryKey: entryVersionsQueryKey(date),
+    queryKey: entryKeys.versions(date),
     queryFn: () => getEntryVersions(date),
   });
 
