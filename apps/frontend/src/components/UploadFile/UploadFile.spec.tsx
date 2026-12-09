@@ -1,4 +1,5 @@
 import { fireEvent, screen } from '@testing-library/react';
+import { useState } from 'react';
 import { renderWithProviders } from '../../test/render';
 import { UploadFile, type UploadFileProps } from './UploadFile';
 
@@ -118,6 +119,56 @@ describe('UploadFile', () => {
       setup({ defaultFile: csv('preset.csv') });
       expect(screen.getByText('preset.csv')).toBeTruthy();
       expect((submit() as HTMLButtonElement).disabled).toBe(false);
+    });
+  });
+
+  describe('controlled file', () => {
+    it('shows the file the parent passes', () => {
+      setup({ file: csv('parent.csv') });
+      expect(screen.getByText('parent.csv')).toBeTruthy();
+    });
+
+    it('lets the parent clear or replace the file after mount', () => {
+      const { rerender, onSubmit, onFileChange } = setup({
+        file: csv('first.csv'),
+      });
+      const props = { onSubmit, onFileChange };
+
+      rerender(<UploadFile {...props} file={csv('second.csv')} />);
+      expect(screen.getByText('second.csv')).toBeTruthy();
+
+      rerender(<UploadFile {...props} file={null} />);
+      expect(screen.queryByText('second.csv')).toBeNull();
+      expect((submit() as HTMLButtonElement).disabled).toBe(true);
+    });
+
+    it('reports a pick through onFileChange without selecting it itself', () => {
+      const { input, onFileChange } = setup({ file: null });
+      chooseFile(input, csv('picked.csv'));
+      expect(onFileChange).toHaveBeenCalledWith(
+        expect.objectContaining({ name: 'picked.csv' }),
+      );
+      expect(screen.queryByText('picked.csv')).toBeNull();
+    });
+
+    it('works with a parent that holds the file in state', () => {
+      function Parent() {
+        const [file, setFile] = useState<File | null>(null);
+        return (
+          <>
+            <UploadFile file={file} onFileChange={setFile} onSubmit={vi.fn()} />
+            <button type="button" onClick={() => setFile(null)}>
+              Reset
+            </button>
+          </>
+        );
+      }
+      renderWithProviders(<Parent />);
+      chooseFile(screen.getByTestId('upload-file-input'), csv('picked.csv'));
+      expect(screen.getByText('picked.csv')).toBeTruthy();
+
+      fireEvent.click(screen.getByRole('button', { name: 'Reset' }));
+      expect(screen.queryByText('picked.csv')).toBeNull();
     });
   });
 

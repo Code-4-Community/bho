@@ -22,7 +22,13 @@ export interface UploadFileProps {
   status?: UploadFileStatus;
   /** 0-100, controlled by the parent. Only drawn while `status` is `uploading`. */
   progress?: number;
-  /** Initial selection (uncontrolled), e.g. for the re-upload preview. */
+  /**
+   * The selected file, controlled by the parent. Pass it with `onFileChange`
+   * to clear or replace the selection after mount (e.g. on `useUploadFlow`'s
+   * `reset()`). Leave it `undefined` to let the panel manage it.
+   */
+  file?: File | null;
+  /** Initial selection when uncontrolled, e.g. for the re-upload preview. */
   defaultFile?: File | null;
   /** Called with the selected file when Submit is pressed. */
   onSubmit: (file: File) => void;
@@ -66,6 +72,8 @@ const BLUE_STATE = {
  * - A file is checked against `accept` (extension, case-insensitive) and
  *   `maxSizeBytes`. A bad file is not selected; `onReject` gets the reason and
  *   the parent decides whether to show a `FileRejected`.
+ * - Pass `file` and `onFileChange` to control the selection; otherwise it is
+ *   kept inside (starting from `defaultFile`) and `onFileChange` only reports.
  * - The dropzone is also usable by keyboard through the "Choose file" button,
  *   which opens a hidden file input.
  * - While `status` is `uploading` or `processing`, Submit and the dropzone are
@@ -95,6 +103,7 @@ export const UploadFile: React.FC<UploadFileProps> = ({
   maxSizeBytes = DEFAULT_MAX_SIZE,
   status = 'idle',
   progress,
+  file: fileProp,
   defaultFile = null,
   onSubmit,
   onCancel,
@@ -102,7 +111,9 @@ export const UploadFile: React.FC<UploadFileProps> = ({
   onReject,
   onFileChange,
 }) => {
-  const [file, setFile] = useState<File | null>(defaultFile);
+  const [internalFile, setInternalFile] = useState<File | null>(defaultFile);
+  const isControlled = fileProp !== undefined;
+  const file = isControlled ? fileProp : internalFile;
   const [dragging, setDragging] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   // dragenter/dragleave also fire when crossing child elements; count them so
@@ -121,20 +132,25 @@ export const UploadFile: React.FC<UploadFileProps> = ({
     const next = files?.[0];
     if (!next) return;
 
+    // Clear the input every time so choosing the same file again still fires
+    // `change`, even after the parent clears a controlled `file`.
+    resetInput();
+
     const rejections = validateFile(next, accept, maxSizeBytes);
     if (rejections) {
-      resetInput();
       onReject?.(rejections);
       return;
     }
     setFile(next);
+  };
+
+  const setFile = (next: File | null) => {
+    if (!isControlled) setInternalFile(next);
     onFileChange?.(next);
   };
 
   const removeFile = () => {
     setFile(null);
-    resetInput(); // so choosing the same file again still fires `change`
-    onFileChange?.(null);
     if (isUploading) onCancel?.();
   };
 
