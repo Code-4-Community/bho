@@ -5,6 +5,7 @@ import NotFound from '@containers/404';
 import Test from '@containers/test';
 import Design from '@containers/design';
 import UploadsPreview from '@containers/uploads-preview';
+import ComponentsPreview from '@containers/components-preview';
 import { Providers } from './providers';
 
 const router = createBrowserRouter([
@@ -21,6 +22,7 @@ const router = createBrowserRouter([
     ? [
         { path: '/design', element: <Design /> },
         { path: '/dev/uploads', element: <UploadsPreview /> },
+        { path: '/dev/components', element: <ComponentsPreview /> },
       ]
     : []),
 ]);
