@@ -1,3 +1,7 @@
+export * from './Subsection';
+export * from './FileItem';
+export * from './UploadFile';
+export * from './FileRejected';
 export * from './Tag';
 export * from './Tile';
 export * from './Section';
