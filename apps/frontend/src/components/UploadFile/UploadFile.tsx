@@ -6,7 +6,7 @@ import { Button } from '../Button';
 import { FileItem } from '../FileItem';
 import { UploadCircleIcon } from '../icons';
 import { BODY_MD, BODY_SM, H2, closeButtonProps } from '../styles';
-import type { FileRejection, UploadFileType } from './types';
+import type { FileRejection, UploadFileStatus, UploadFileType } from './types';
 import { validateFile } from './validateFile';
 
 export interface UploadFileProps {
@@ -18,10 +18,10 @@ export interface UploadFileProps {
   accept?: string[];
   /** Largest file allowed, in bytes. Default 1 GB. */
   maxSizeBytes?: number;
-  /** 0-100, controlled by the parent. Its presence means "uploading". */
+  /** Locks the panel when not `idle`. Default `idle`. */
+  status?: UploadFileStatus;
+  /** 0-100, controlled by the parent. Only drawn while `status` is `uploading`. */
   progress?: number;
-  /** Explicit uploading flag for when there is no progress value yet. */
-  isSubmitting?: boolean;
   /** Initial selection (uncontrolled), e.g. for the re-upload preview. */
   defaultFile?: File | null;
   /** Called with the selected file when Submit is pressed. */
@@ -68,8 +68,10 @@ const BLUE_STATE = {
  *   the parent decides whether to show a `FileRejected`.
  * - The dropzone is also usable by keyboard through the "Choose file" button,
  *   which opens a hidden file input.
- * - While `progress` or `isSubmitting` is set, Submit and the dropzone are
+ * - While `status` is `uploading` or `processing`, Submit and the dropzone are
  *   disabled, and the file row's × acts as cancel (it calls `onCancel`).
+ * - `progress` only draws the bar, and only while `status` is `uploading`, so
+ *   a hook's leftover value (0 before, 100 after) never locks or shows.
  * - `data-dragging="true"` is set on the dropzone while a file is dragged over
  *   it, and `data-uploading="true"` while uploading (both use the blue style).
  *
@@ -78,7 +80,8 @@ const BLUE_STATE = {
  * @example
  * <UploadFile
  *   type="upload"
- *   progress={progress}
+ *   status={flow.status === 'uploading' ? 'uploading' : 'idle'}
+ *   progress={flow.progress}
  *   onSubmit={(file) => startUpload(file)}
  *   onCancel={cancelUpload}
  *   onClose={closeModal}
@@ -90,8 +93,8 @@ export const UploadFile: React.FC<UploadFileProps> = ({
   title,
   accept = DEFAULT_ACCEPT,
   maxSizeBytes = DEFAULT_MAX_SIZE,
+  status = 'idle',
   progress,
-  isSubmitting = false,
   defaultFile = null,
   onSubmit,
   onCancel,
@@ -106,7 +109,7 @@ export const UploadFile: React.FC<UploadFileProps> = ({
   // the drag-over style doesn't flicker off.
   const dragDepth = useRef(0);
 
-  const isUploading = progress !== undefined || isSubmitting;
+  const isUploading = status !== 'idle';
   const isUpload = type === 'upload';
 
   const resetInput = () => {
@@ -266,7 +269,11 @@ export const UploadFile: React.FC<UploadFileProps> = ({
 
       <Flex direction="column" gap="var(--space-5)">
         {file && (
-          <FileItem file={file} progress={progress} onRemove={removeFile} />
+          <FileItem
+            file={file}
+            progress={status === 'uploading' ? progress : undefined}
+            onRemove={removeFile}
+          />
         )}
         <Flex align="center" justify="flex-end" gap="var(--space-3)">
           {isUpload && (

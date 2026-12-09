@@ -51,5 +51,6 @@ export function useFakeUpload(stepMs = 120) {
 
   useEffect(() => stop, [stop]);
 
-  return { progress, start, stop };
+  const status = progress === undefined ? 'idle' : 'uploading';
+  return { status, progress, start, stop } as const;
 }

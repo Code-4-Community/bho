@@ -270,9 +270,22 @@ describe('UploadFile', () => {
     });
   });
 
-  describe('uploading', () => {
-    it('shows progress and disables Submit and the dropzone', () => {
-      setup({ defaultFile: csv(), progress: 49 });
+  describe('status', () => {
+    it('stays usable when idle even if progress is 0', () => {
+      // useUploadFlow's progress starts at 0, so passing it straight through
+      // must not lock the panel before an upload starts.
+      setup({ defaultFile: csv(), progress: 0 });
+      expect(screen.queryByRole('progressbar')).toBeNull();
+      expect((submit() as HTMLButtonElement).disabled).toBe(false);
+    });
+
+    it('hides a leftover progress value once idle again', () => {
+      setup({ defaultFile: csv(), status: 'idle', progress: 100 });
+      expect(screen.queryByRole('progressbar')).toBeNull();
+    });
+
+    it('shows progress and disables Submit and the dropzone while uploading', () => {
+      setup({ defaultFile: csv(), status: 'uploading', progress: 49 });
       expect(
         screen.getByRole('progressbar').getAttribute('aria-valuenow'),
       ).toBe('49');
@@ -286,14 +299,16 @@ describe('UploadFile', () => {
       ).toBe(true);
     });
 
-    it('treats isSubmitting as uploading', () => {
-      setup({ defaultFile: csv(), isSubmitting: true });
+    it('locks the panel without a bar while processing', () => {
+      setup({ defaultFile: csv(), status: 'processing', progress: 100 });
       expect((submit() as HTMLButtonElement).disabled).toBe(true);
+      expect(screen.queryByRole('progressbar')).toBeNull();
     });
 
     it('ignores drops while uploading', () => {
       const { dropzone, onFileChange } = setup({
         defaultFile: csv('current.csv'),
+        status: 'uploading',
         progress: 10,
       });
       fireEvent.drop(dropzone, { dataTransfer: { files: [csv('new.csv')] } });
@@ -302,13 +317,21 @@ describe('UploadFile', () => {
     });
 
     it('does not enter drag-over while uploading', () => {
-      const { dropzone } = setup({ defaultFile: csv(), progress: 10 });
+      const { dropzone } = setup({
+        defaultFile: csv(),
+        status: 'uploading',
+        progress: 10,
+      });
       fireEvent.dragEnter(dropzone);
       expect(dropzone.getAttribute('data-dragging')).toBe('false');
     });
 
     it('acts as cancel when the file × is used mid-upload', () => {
-      const { onCancel } = setup({ defaultFile: csv(), progress: 10 });
+      const { onCancel } = setup({
+        defaultFile: csv(),
+        status: 'uploading',
+        progress: 10,
+      });
       fireEvent.click(
         screen.getByRole('button', { name: 'Remove FileName.csv' }),
       );

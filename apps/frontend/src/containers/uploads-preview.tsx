@@ -34,10 +34,11 @@ const Block: React.FC<{ title: string; children: React.ReactNode }> = ({
 );
 
 function FakeProgressUpload() {
-  const { progress, start, stop } = useFakeUpload();
+  const { status, progress, start, stop } = useFakeUpload();
   return (
     <UploadFile
       type="upload"
+      status={status}
       progress={progress}
       onSubmit={(file) => {
         console.log('submit', file.name);
