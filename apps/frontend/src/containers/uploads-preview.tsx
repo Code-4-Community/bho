@@ -1,6 +1,7 @@
 // Dev-only page (#76) showing every Figma variant of the upload components.
 // Routed at /dev/uploads only when import.meta.env.DEV.
-import { Button, Flex, Heading, Stack, Text } from '@chakra-ui/react';
+import { Flex, Heading, Stack, Text } from '@chakra-ui/react';
+import { FileText } from 'lucide-react';
 import { useState } from 'react';
 import {
   FileItem,
@@ -9,13 +10,9 @@ import {
   UploadFile,
   type FileRejection,
 } from '@components/index';
-import { CsvFileIcon, TextFileIcon } from '@components/icons';
-import {
-  H2,
-  H3,
-  primaryButtonProps,
-  secondaryButtonProps,
-} from '@components/styles';
+import { Button } from '@components/Button';
+import { CsvFileIcon } from '@components/icons';
+import { H2, H3 } from '@components/styles';
 import {
   mockCsv,
   mockOversizedCsv,
@@ -72,7 +69,7 @@ function RejectionWiring() {
       <FileRejected rejections={rejections} onClose={() => setRejections([])} />
       <Flex gap="var(--space-3)">
         <Button
-          {...secondaryButtonProps}
+          variant="secondary"
           onClick={() =>
             setRejections([
               { item: mockPdf().name, reason: 'Incorrect file format' },
@@ -82,7 +79,7 @@ function RejectionWiring() {
           Fake .pdf rejection
         </Button>
         <Button
-          {...secondaryButtonProps}
+          variant="secondary"
           onClick={() =>
             setRejections([
               {
@@ -145,7 +142,7 @@ const UploadsPreview: React.FC = () => (
         iconPlacement="inline"
         title="Table Example"
         description="You can download the attached example and use it as a starting point for your own file."
-        action={<Button {...primaryButtonProps}>Download</Button>}
+        action={<Button>Download</Button>}
       />
       <FileItem
         file={{ name: 'FileName.csv', size: 3 * 1024 ** 2 }}
@@ -155,12 +152,7 @@ const UploadsPreview: React.FC = () => (
       <Subsection
         title="Daily Discussion"
         description="Upload the Daily Discussion here."
-        action={
-          <Button {...primaryButtonProps}>
-            <TextFileIcon />
-            Add Text
-          </Button>
-        }
+        action={<Button leftIcon={<FileText size={20} />}>Add Text</Button>}
       />
     </Block>
   </Stack>

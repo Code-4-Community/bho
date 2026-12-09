@@ -1,5 +1,5 @@
 import { Box, Flex, Heading, IconButton, List, Text } from '@chakra-ui/react';
-import { CloseIcon, WarningIcon } from '../icons';
+import { TriangleAlert, X } from 'lucide-react';
 import { BODY_MD, H3, closeButtonProps } from '../styles';
 import type { FileRejection } from '../UploadFile/types';
 
@@ -63,7 +63,7 @@ export const FileRejected: React.FC<FileRejectedProps> = ({
             aria-label="Close"
             onClick={onClose}
           >
-            <CloseIcon />
+            <X size={20} strokeWidth={2} absoluteStrokeWidth />
           </IconButton>
         )}
       </Flex>
@@ -88,7 +88,11 @@ export const FileRejected: React.FC<FileRejectedProps> = ({
           >
             <Flex align="center" gap="var(--space-3)" minW={0}>
               <Box flexShrink={0} display="flex">
-                <WarningIcon />
+                <TriangleAlert
+                  size={20}
+                  color="var(--color-danger)"
+                  fill="var(--color-danger-bg)"
+                />
               </Box>
               <Text as="span" overflowWrap="anywhere">
                 {item}

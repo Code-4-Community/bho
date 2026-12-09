@@ -1,24 +1,11 @@
-import {
-  Box,
-  Button,
-  Flex,
-  Heading,
-  IconButton,
-  Text,
-  chakra,
-} from '@chakra-ui/react';
+import { Box, Flex, Heading, IconButton, Text, chakra } from '@chakra-ui/react';
 import { useRef, useState } from 'react';
-import { formatFileSize } from '../../utils/formatFileSize';
+import { X } from 'lucide-react';
+import { formatFileSize } from '@utils/formatFileSize';
+import { Button } from '../Button';
 import { FileItem } from '../FileItem';
-import { CloseIcon, UploadCircleIcon } from '../icons';
-import {
-  BODY_MD,
-  BODY_SM,
-  H2,
-  closeButtonProps,
-  primaryButtonProps,
-  secondaryButtonProps,
-} from '../styles';
+import { UploadCircleIcon } from '../icons';
+import { BODY_MD, BODY_SM, H2, closeButtonProps } from '../styles';
 import type { FileRejection, UploadFileType } from './types';
 import { validateFile } from './validateFile';
 
@@ -175,7 +162,7 @@ export const UploadFile: React.FC<UploadFileProps> = ({
               aria-label="Close"
               onClick={onClose}
             >
-              <CloseIcon />
+              <X size={20} strokeWidth={2} absoluteStrokeWidth />
             </IconButton>
           )}
         </Flex>
@@ -283,12 +270,11 @@ export const UploadFile: React.FC<UploadFileProps> = ({
         )}
         <Flex align="center" justify="flex-end" gap="var(--space-3)">
           {isUpload && (
-            <Button {...secondaryButtonProps} onClick={onCancel}>
+            <Button variant="secondary" onClick={onCancel}>
               Cancel
             </Button>
           )}
           <Button
-            {...primaryButtonProps}
             disabled={!file || isUploading}
             onClick={() => file && onSubmit(file)}
           >

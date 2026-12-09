@@ -1,6 +1,7 @@
 import { Box, Flex, IconButton, Progress, Text } from '@chakra-ui/react';
-import { formatFileSize } from '../../utils/formatFileSize';
-import { CloseIcon, CsvFileIcon } from '../icons';
+import { X } from 'lucide-react';
+import { formatFileSize } from '@utils/formatFileSize';
+import { CsvFileIcon } from '../icons';
 import { Subsection } from '../Subsection';
 import { BODY_MD, BODY_SM, closeButtonProps } from '../styles';
 
@@ -67,7 +68,7 @@ export const FileItem: React.FC<FileItemProps> = ({
             aria-label={`Remove ${file.name}`}
             onClick={onRemove}
           >
-            <CloseIcon />
+            <X size={20} strokeWidth={2} absoluteStrokeWidth />
           </IconButton>
         )
       }
