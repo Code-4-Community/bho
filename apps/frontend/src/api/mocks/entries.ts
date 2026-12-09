@@ -1,4 +1,9 @@
-import type { EntryListItem } from '@api/types';
+import type {
+  Entry,
+  EntryListItem,
+  EntryVersionList,
+  HourlyObservation,
+} from '@api/types';
 
 const submitted = (date: string): EntryListItem => ({
   date,
@@ -26,3 +31,97 @@ export const mockEntries: EntryListItem[] = [
     importId: null,
   },
 ];
+
+const hour = (h: number, tempF: number): HourlyObservation => ({
+  stationId: 1,
+  date: '2026-10-31',
+  hour: h,
+  tempF,
+  precipIn: '0.00',
+  precipTrace: false,
+  windDir: 'NW',
+  windSpeedMph: 18,
+  sunshineMin: 60,
+  skyCover: 3,
+  visibilityMi: '60.0',
+  presentWeather: null,
+  humidityPct: 54,
+  mountainVis: null,
+  remarks: null,
+});
+
+export const mockEntry: Entry = {
+  date: '2026-10-31',
+  summary: {
+    stationId: 1,
+    date: '2026-10-31',
+    maxTempF: 41,
+    minTempF: 29,
+    avgTempF: '35.0',
+    normalTempF: 33,
+    precipIn: '0.00',
+    precipTrace: true,
+    snowfallIn: '0.0',
+    snowDepthIn: '1.0',
+    sunshineMin: 412,
+    sunshinePossibleMin: 640,
+    sunshinePct: 64,
+    fastestMileMph: 62,
+    fastestMileDir: 'NW',
+    fastestMileTime: '14:22',
+    peakGustKts: 71,
+    peakGustDir: 'NW',
+    peakGustTime: '14:20',
+    avgStationPressureMb: '808.4',
+    sunrise: '07:16',
+    sunset: '17:34',
+    observerInitials: 'JD',
+    remarks: 'Rime ice on tower in the morning.',
+    importId: 12,
+  },
+  hourly: [hour(1, 30), hour(2, 29), hour(3, 31)],
+  scheduled: [
+    {
+      stationId: 1,
+      date: '2026-10-31',
+      obsTime: '07:00',
+      stationPressureIn: '23.870',
+      attachedThermC: '12.5',
+      observedBarometerMb: '808.3',
+      pressureCorrectionMb: '0.4',
+      dryBulbF: '30.1',
+      wetBulbF: '27.4',
+      dewpointF: 22,
+      humidityPct: 71,
+      maxTempF: 41,
+      minTempF: 29,
+      precipIn: '0.00',
+      precipTrace: true,
+      snowfallIn: '0.0',
+      snowDepthIn: '1.0',
+      vaporPressureMb: '4.4',
+    },
+  ],
+  currentImport: {
+    id: 12,
+    fileName: 'October 2026.csv',
+    status: 'succeeded',
+    uploadedAt: '2026-10-31T18:12:00Z',
+    uploadedBy: { id: 2, name: 'John Doe' },
+  },
+};
+
+export const mockEntryVersions: EntryVersionList = {
+  date: '2026-10-31',
+  versions: [
+    { ...mockEntry.currentImport, isCurrent: true },
+    {
+      id: 9,
+      fileName: 'October 2026 (draft).csv',
+      status: 'succeeded',
+      uploadedAt: '2026-10-31T09:40:00Z',
+      uploadedBy: { id: 3, name: 'Jane Smith' },
+      isCurrent: false,
+    },
+  ],
+};
